@@ -1,9 +1,12 @@
-// Top-level build file where you can add configuration options common to all sub-projects/modules.
+
+// Top-level build file.
 buildscript {
     repositories {
-        mavenCentral()
+        maven { url 'https://maven.myket.ir' }
         google()
+        mavenCentral()
     }
+
     dependencies {
         classpath 'com.android.tools.build:gradle:8.1.1'
     }
@@ -11,7 +14,9 @@ buildscript {
 
 allprojects {
     repositories {
-        mavenCentral()
+        maven { url 'https://maven.myket.ir' }
         google()
+        mavenCentral()
     }
 }
+
