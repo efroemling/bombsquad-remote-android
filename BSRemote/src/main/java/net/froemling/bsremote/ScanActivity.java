@@ -175,7 +175,7 @@ public class ScanActivity extends Activity {
               Intent myIntent =
                   new Intent(ScanActivity.this, GamePadActivity.class);
               myIntent.putExtra("connectAddrs",
-                  new String[]{se.address.getHostName()});
+                  new String[]{se.address.getHostAddress()});
               myIntent.putExtra("connectPort", se.port);
               myIntent.putExtra("newStyle", true);
               startActivity(myIntent);
@@ -279,7 +279,7 @@ public class ScanActivity extends Activity {
               public void run() {
 
                 // if this is a game response packet...
-                if (p.getData().length > 1 &&
+                if (p.getLength() > 1 &&
                     p.getData()[0] == BS_PACKET_REMOTE_GAME_RESPONSE) {
                   // extract name
                   String s = new String(
@@ -287,23 +287,22 @@ public class ScanActivity extends Activity {
 
                   // if this one isnt on our list, add it and
                   // inform the ui of its existence
-                  if (!_serverEntries.containsKey(s)) {
-                    _serverEntries.put(s, new _ServerEntry());
-                    // hmm should we store its address only
-                    // when adding or every time
-                    // we hear from them?..
-                    _ServerEntry entry = _serverEntries.get(s);
-                    assert entry != null;
-                    entry.address = p.getAddress();
-                    entry.port = p.getPort();
+                  _ServerEntry entry = _serverEntries.get(s);
+
+                  if (entry == null) {
+                    entry = new _ServerEntry();
+                    _serverEntries.put(s, entry);
+
                     runOnUiThread(new ObjRunnable<String>(s) {
                       public void run() {
                         _adapter.notifyFound(obj);
                       }
                     });
                   }
-                  _ServerEntry entry = _serverEntries.get(s);
-                  assert entry != null;
+
+                  // Update the server address whenever we hear from it.
+                  entry.address = p.getAddress();
+                  entry.port = p.getPort();
                   entry.lastPingTime = SystemClock.uptimeMillis();
                 }
               }
